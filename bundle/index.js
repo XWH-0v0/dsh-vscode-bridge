@@ -21,13 +21,26 @@ export const Config = Schema.object({
     .description('单次桥接请求超时（毫秒），修改会重启插件'),
 })
 
+const PREFER_MODES = ['ask', 'always', 'never']
+
+function liveValue(value) {
+  return value && typeof value === 'object' && typeof value.get === 'function' ? value.get() : value
+}
+
 function readSettings(config) {
   const dir = typeof config?.bridgeDir === 'string' && config.bridgeDir.length > 0 ? config.bridgeDir : undefined
   const timeout = Number(config?.requestTimeoutMs)
   return {
-    preferVscodeForCode: ['ask', 'always', 'never'].includes(config?.preferVscodeForCode) ? config.preferVscodeForCode : 'ask',
-    autoOpenWindow: config?.autoOpenWindow !== false,
-    defaultSave: config?.defaultSave !== false,
+    get preferVscodeForCode() {
+      const value = liveValue(config?.preferVscodeForCode)
+      return PREFER_MODES.includes(value) ? value : 'ask'
+    },
+    get autoOpenWindow() {
+      return liveValue(config?.autoOpenWindow) !== false
+    },
+    get defaultSave() {
+      return liveValue(config?.defaultSave) !== false
+    },
     bridgeDir: dir,
     requestTimeoutMs: Number.isFinite(timeout) && timeout >= 1000 ? timeout : 15_000,
   }
@@ -38,11 +51,25 @@ export function apply(ctx, config) {
   const settings = readSettings(config)
   const tools = createTools({ ctx, settings, logger })
 
-  for (const tool of tools) {
-    ctx.tools.register(tool, {
-      when: () => settings.preferVscodeForCode !== 'never',
-    })
+  let registered = []
+  const syncTools = () => {
+    if (settings.preferVscodeForCode === 'never') {
+      for (const dispose of registered.splice(0)) dispose()
+      return
+    }
+    if (registered.length > 0) return
+    const next = []
+    try {
+      for (const tool of tools) next.push(ctx.tools.register(tool))
+    } catch (error) {
+      for (const dispose of next) dispose()
+      throw error
+    }
+    registered = next
   }
+
+  syncTools()
+  ctx.on?.('loader/volatile-update', syncTools)
 
   ctx.tools.guard((execution) => {
     const name = typeof execution?.name === 'string' ? execution.name : ''

@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-vscode-bridge",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "DeepSeek Harness 的 VSCode 桥接：编辑器、集成终端与源代码管理。",
@@ -27,7 +27,7 @@
   },
   "engines": {
     "node": ">=22",
-    "dsh": ">=0.2.2-rc.1 <0.3.0-0"
+    "dsh": ">=0.3.0-rc.4 <0.4.0-0"
   },
   "dependencies": {
     "@deepseek-ai/schemastery": "3.19.0"

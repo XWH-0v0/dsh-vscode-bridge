@@ -3,7 +3,7 @@
   "displayName": "DSH VSCode Bridge",
   "description": "把 VSCode 的编辑器、集成终端与源代码管理桥接给 DeepSeek Harness。",
   "publisher": "local",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "license": "MIT",
   "engines": {
