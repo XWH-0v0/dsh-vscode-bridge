@@ -18,7 +18,7 @@
 
 ## 3. review 和测试都过了才能合并
 
-- 测试：`node --test "test/**/*.test.mjs"` 必须全绿（当前基线 113 项）。
+- 测试：`node --test "test/**/*.test.mjs"` 必须全绿（当前基线 121 项）。
 - 评审：跑一次代码评审（`/review` 或 DSH 的 review 流程），
   Critical / Important 级别的问题**修完并补测试**才算过。
 - 两者都通过，才允许合并到 `main`。
@@ -35,5 +35,5 @@
 
 ## 6. 当前状态
 
-- 版本：`0.3.0`
-- 对应分支：`story/version_0_3_0`
+- 版本：`0.3.1`
+- 对应分支：`story/version_0_3_1`

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
+import { satisfiesDshRange } from '../contract/dsh-version-range.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, '..', '..')
@@ -44,4 +45,21 @@ test('cordis.patch.yml 只有一行且 id 与包名唯一', async () => {
   assert.match(text, /id:\s*vscode-bridge/)
   assert.match(text, /name:\s*'@local\/dsh-vscode-bridge'/)
   assert.equal((text.match(/- insert:/g) ?? []).length, 1)
+})
+
+test('engines.dsh 接受当前运行的 DSH 0.4.0-rc.1', async () => {
+  const manifest = await readJson('bundle/package.json')
+  const range = manifest.engines?.dsh
+  assert.equal(typeof range, 'string', 'engines.dsh 必须是字符串')
+  assert.ok(satisfiesDshRange(range, '0.4.0-rc.1'), `engines.dsh "${range}" 拒绝了 0.4.0-rc.1，插件会被 DSH 跳过`)
+})
+
+test('engines.dsh 保留 0.3.x 支持', async () => {
+  const manifest = await readJson('bundle/package.json')
+  assert.ok(satisfiesDshRange(manifest.engines.dsh, '0.3.0'), '不应丢掉 0.3.0 支持')
+})
+
+test('engines.dsh 仍拒绝 0.5.0（上限无界放开不是修复）', async () => {
+  const manifest = await readJson('bundle/package.json')
+  assert.ok(!satisfiesDshRange(manifest.engines.dsh, '0.5.0'), '上限应挡住未验证的 0.5.0')
 })
